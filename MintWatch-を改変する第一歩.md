@@ -14,16 +14,18 @@ MintWatch は即時でページを改変しません。`document_start`の時点
 MintWatch が最低限の描画を完了するまで待つには、**イベントリスナー**を使います。   
 
 ```js
-document.addEventListener("pmw_informationReady", (e) => {})
+document.addEventListener("pmw_playerReady", (e) => {})
 ```
-documentの`pmw_informationReady`イベントは、**動画情報,コメント情報,アクショントラックID**の全準備が整い、最低限のレンダーが行われた時に発火します。   
+documentの`pmw_playerReady`イベントは、**動画情報,アクショントラックID**の準備が整い、プレイヤーのレンダーが行われた時に発火します。   
 このイベントは、リンクなどから別の動画に移動した場合でも発火します。   
   
 プレイヤーコントロールの追加やvideo要素に対するイベント追加などは、このイベントの発火時に行うことができます。   
-この時点ではコンテンツツリーやレコメンドは未取得であるため、それに関連するコンポーネントは描画されていません。    
+この時点ではコンテンツツリーやレコメンドに関連するコンポーネントは描画されていない可能性があります。    
 
 また、引数`e`のオブジェクトから取り出せる`detail`にはJSONがあり、   
-`JSON.parse()`すると`videoInfo`から動画情報,`commentContent`からコメント情報,`actionTrackId`からアクショントラックIDをそれぞれ取得できます。   
+`JSON.parse()`すると`videoInfo`から動画情報,`actionTrackId`からアクショントラックIDをそれぞれ取得できます。   
+
+その他のイベント情報については [MintWatch のイベント](https://github.com/castella-cake/mintwatch/wiki/MintWatch-%E3%81%AE%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88) を見てください。
 
 ## プラグインリストへの表示
 ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に置かれるプラグインリストです。   
@@ -67,7 +69,7 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 ここに表示を追加したり改変する必要がある場合には、MutationObserverなどの要素監視を必要とします。
 - ID: `pmw-commentlist` コメントリスト (アンマウント)
 - ID: `pmw-playlist` 再生リスト (アンマウント, デフォルトが非表示)
-- ID: `pmw-videoinfo` 動画情報コンテナ (`stacked`の場合は別のタブに切り替えられた場合, アンマウント, デフォルトが非表示)
+- ID: `pmw-videoinfo` 動画情報コンテナ (アンマウント, `stacked`の場合はデフォルトが非表示)
 ## 操作が発生する要素
 以下にリストする要素は、内部のスクリプトによってデータが変更される可能性が非常に高く、要素を直接改変する場合には注意が必要です。
 - ID: `pmw-element-video` (`src`の更新)
@@ -77,9 +79,9 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 プレイヤーコントローラーにクリックするとアラートを表示するボタンを追加するUserScriptのサンプル。
 ```js
 // ==UserScript==
-// @name         Hello-PepperMintWatch
+// @name         Hello-MintWatch
 // @namespace    cyaki_hello_peppermintwatch
-// @version      2024-08-26
+// @version      2025-03-15
 // @description  try to take over the world!
 // @author       CYaki
 // @match        https://www.nicovideo.jp/watch/*
@@ -92,35 +94,42 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 (function() {
     'use strict';
     const elementId = "pmwp-cyaki-hellopmw"
+    const buttonId = "pmwp-cyaki-hellopmw-button"
 
-    document.addEventListener("pmw_informationReady", (e) => {
-        console.log(document.body.innerHTML)
+    document.addEventListener("pmw_playerReady", (e) => {
+        //console.log(document.body.innerHTML)
         // すでにプラグインリストに表示がある場合は何もしない
-        if ( document.getElementById(elementId) ) return;
-        // プラグインリストにプラグインを表示する(推奨)
-        const itemElem = document.createElement("div");
-        itemElem.id = elementId;
-        itemElem.className = "plugin-list-item"
-        itemElem.innerHTML = `<div class="plugin-list-item-title">
-             Hello PepperMintWatch
-        </div>
-        <div class="plugin-list-item-desc">
-            UserScriptのプラグインサンプル
-        </div>`
-        const pluginListElement = document.getElementById("pmw-plugin-list")
-        pluginListElement.appendChild(itemElem)
+        if ( !document.getElementById(elementId) ) {
+          console.log("PMW Plugin: Hello MintWatch")
+          // プラグインリストにプラグインを表示する(推奨)
+          const itemElem = document.createElement("div");
+          itemElem.id = elementId;
+          itemElem.className = "plugin-list-item"
+          itemElem.innerHTML = `<div class="plugin-list-item-title">
+               Hello MintWatch
+          </div>
+          <div class="plugin-list-item-desc">
+              UserScriptのプラグインサンプル
+          </div>`
+          const pluginListElement = document.getElementById("pmw-plugin-list")
+          pluginListElement.appendChild(itemElem)
+        }
 
-        // 要素を作成
-        const customPlayerControlButton = document.createElement("button")
-        customPlayerControlButton.type = "button"
-        customPlayerControlButton.innerHTML = `HELLO`
-        // ボタン処理の作成
-        customPlayerControlButton.addEventListener("click", () => {
-            alert("Hello!")
-        })
-        // プレイヤーコントローラーの左サイドをピックアップしてappendChild
-        const playerControlLeftElement = document.getElementsByClassName("playercontroller-container-left")[0]
-        playerControlLeftElement.appendChild(customPlayerControlButton)
+        if ( !document.getElementById(buttonId) ) {
+          // 要素を作成
+          const customPlayerControlButton = document.createElement("button")
+          customPlayerControlButton.id = buttonId
+          customPlayerControlButton.type = "button"
+          customPlayerControlButton.innerHTML = `HELLO`
+          // ボタン処理の作成
+          customPlayerControlButton.addEventListener("click", () => {
+              alert("Hello!")
+          })
+          // プレイヤーコントローラーの左サイドをピックアップしてappendChild
+          const playerControlLeftElement = document.getElementsByClassName("playercontroller-container-left")[0]
+          playerControlLeftElement.appendChild(customPlayerControlButton)
+        }
+
     })
 })();
 ```

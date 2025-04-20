@@ -27,6 +27,11 @@ documentの`pmw_playerReady`イベントは、**動画情報,アクショント�
 
 その他のイベント情報については [MintWatch のイベント](https://github.com/castella-cake/mintwatch/wiki/MintWatch-%E3%81%AE%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88) を見てください。
 
+## スクリプトの match について
+0.6.0 以降は、例えそれが視聴ページのみを改変する場合であっても、match の対象は https://www.nicovideo.jp/* を使用してください。   
+ランキングページの置き換えを有効化しているユーザーの場合は、ランキングページと視聴ページ間の移動は偽のナビゲーションを用いて行われます。   
+(これは現在の新ランキングページと新視聴ページの間でも同じことです)
+
 ## プラグインリストへの表示
 ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に置かれるプラグインリストです。   
 ページの最下部に位置し、フッターとしての役目も担っています。
@@ -39,15 +44,15 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 - - タイトルを表示する要素 `plugin-list-item-title`
 - - 概要を表示する要素 `plugin-list-item-desc`
 
-# 要素特定の方法
+## 要素特定の方法
 表示を改変する要素を特定する場合は、`getElementById()`と場合によっては`getElementsByClassName()`(または`querySelector()`系)を使用します。   
 各コンポーネントの親には、固有のIDが割り振られています。   
 その親に直接手を加えるだけで良い場合は、`getElementById()`を使用してください。   
 
 さらに細かい要素を特定して改変する場合は、`getElementsByClassName()`や`querySelector()`,`querySelectorAll()`などを使用します。   
 
-# 要素リスト
-## 推奨される要素
+## 要素リスト
+### 推奨される要素
 以下のID/Classを持つ要素は、全体の再レンダリングを引き起こす可能性が少なく、最低限のコードで要素を追加して維持することができます。   
 基本的にはここに要素を追加することを推奨します。   
 この子要素が必ずしも安全であるとは限らないため、実際に追加した要素が基本的なシチュエーションで表示を維持できるかを確認してください。
@@ -64,27 +69,27 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 - ID: `pmw-videoactions` 動画アクションコンテナ
 - ID: `pmw-mylists` マイリストコンテナ
 - Class: `stacker-tabbutton-container` スタッカータブボタンコンテナ
-## 常に維持されない要素
+### 常に維持されない要素
 対して、以下にリストするID/Classを持つ要素とその子要素は、ユーザーのアクションによって随時アンマウントされることがあります。   
 ここに表示を追加したり改変する必要がある場合には、MutationObserverなどの要素監視を必要とします。
 - ID: `pmw-commentlist` コメントリスト (アンマウント)
 - ID: `pmw-playlist` 再生リスト (アンマウント, デフォルトが非表示)
 - ID: `pmw-videoinfo` 動画情報コンテナ (アンマウント, `stacked`の場合はデフォルトが非表示)
-## 操作が発生する要素
+### 操作が発生する要素
 以下にリストする要素は、内部のスクリプトによってデータが変更される可能性が非常に高く、要素を直接改変する場合には注意が必要です。
 - ID: `pmw-element-video` (`src`の更新)
 - ID: `pmw-element-commentcanvas` (キャンバスの更新)
 
-# サンプル
+## サンプル
 プレイヤーコントローラーにクリックするとアラートを表示するボタンを追加するUserScriptのサンプル。
 ```js
 // ==UserScript==
 // @name         Hello-MintWatch
 // @namespace    cyaki_hello_peppermintwatch
-// @version      2025-03-15
+// @version      2025-04-20
 // @description  try to take over the world!
 // @author       CYaki
-// @match        https://www.nicovideo.jp/watch/*
+// @match        https://www.nicovideo.jp/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=nicovideo.jp
 // @grant        none
 

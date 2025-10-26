@@ -57,9 +57,7 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 基本的にはここに要素を追加することを推奨します。   
 この子要素が必ずしも安全であるとは限らないため、実際に追加した要素が基本的なシチュエーションで表示を維持できるかを確認してください。
 - ID: `pmw-header` ヘッダー
-- ID: `pmw-container` ヘッダーとフッターを除くコンテンツのコンテナ
 - ID: `pmw-plugin-list` プラグインリスト
-- ID: `pmw-videoinfo` 動画情報コンテナ(`pmw-container`の`watch-type`が`stacked`ではない場合に限る)
 - ID: `pmw-player` プレイヤーコンテナ
 - ID: `pmw-playercontroller` プレイヤーコントローラーコンテナ
 - - Class: `playercontroller-container-left` プレイヤーコントローラー左
@@ -67,21 +65,24 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
 - - Class: `playercontroller-container-right` プレイヤーコントローラー右
 - ID: `pmw-commentinput` コメント入力コンテナ
 - ID: `pmw-videoactions` 動画アクションコンテナ
-- ID: `pmw-mylists` マイリストコンテナ
 - Class: `stacker-tabbutton-container` スタッカータブボタンコンテナ
+### 設定に依存する要素
+以下にリストする要素は、MintWatch のデフォルト設定では維持されますが、ユーザーによる設定によっては必ずしも存在しない可能性のある要素です。
+設定によっては利用できないことを明示するか、確実に対応させたい場合は MutationObserver などの要素監視を必要とします。
+- ID: `pmw-videoinfo` 動画情報コンテナ (アンマウント, `stacked`の場合はデフォルトが非表示)
 ### 常に維持されない要素
-対して、以下にリストするID/Classを持つ要素とその子要素は、ユーザーのアクションによって随時アンマウントされることがあります。   
+以下にリストするID/Classを持つ要素とその子要素は、ユーザーのアクションによって随時アンマウントされることがあります。   
 ここに表示を追加したり改変する必要がある場合には、MutationObserverなどの要素監視を必要とします。
 - ID: `pmw-commentlist` コメントリスト (アンマウント)
 - ID: `pmw-playlist` 再生リスト (アンマウント, デフォルトが非表示)
-- ID: `pmw-videoinfo` 動画情報コンテナ (アンマウント, `stacked`の場合はデフォルトが非表示)
 ### 操作が発生する要素
 以下にリストする要素は、内部のスクリプトによってデータが変更される可能性が非常に高く、要素を直接改変する場合には注意が必要です。
 - ID: `pmw-element-video` (`src`の更新)
 - ID: `pmw-element-commentcanvas` (キャンバスの更新)
 
 ## サンプル
-プレイヤーコントローラーにクリックするとアラートを表示するボタンを追加するUserScriptのサンプル。
+
+### プレイヤーコントローラーにクリックするとアラートを表示するボタンを追加するUserScriptのサンプル
 ```js
 // ==UserScript==
 // @name         Hello-MintWatch
@@ -138,3 +139,7 @@ ID `pmw-plugin-list`のプラグインリストは、視聴ページUIの外に�
     })
 })();
 ```
+
+### 動画記事ボタンを追加するUserScriptのサンプル
+API 呼び出しやスタイルの挿入などを含むより拡張された例。Stacked レイアウトでは動作しません。
+https://gist.github.com/castella-cake/86fe7863baa8d3698b0bc7c0bbc233ac
